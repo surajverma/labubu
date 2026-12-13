@@ -39,6 +39,8 @@ export function icon(name: keyof typeof ICONS, size = 24): SVGSVGElement {
 export const ICONS = {
   home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
   box: '<rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 6.5h19V9h-19z"/><path d="M12 6.5v14"/><path d="M12 6.5C10 3 6.5 3.5 7.5 5.5S12 6.5 12 6.5zM12 6.5c2-3.5 5.5-3 4.5-1S12 6.5 12 6.5z"/>',
+  chat: '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17.5H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5z"/><circle cx="8" cy="11.5" r="1"/><circle cx="12" cy="11.5" r="1"/><circle cx="16" cy="11.5" r="1"/>',
+  send: '<path d="M3.5 11.5 20.5 4l-6.5 16.5-3-7z"/><path d="m11 13.5 9.5-9.5"/>',
   shelf:
     '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 15h17"/><circle cx="8" cy="7" r="1.3"/><circle cx="15.5" cy="12.6" r="1.3"/><circle cx="10.5" cy="18" r="1.3"/>',
   book: '<path d="M4 4.5h6a2 2 0 0 1 2 2V20a1.5 1.5 0 0 0-1.5-1.5H4z"/><path d="M20 4.5h-6a2 2 0 0 0-2 2V20a1.5 1.5 0 0 1 1.5-1.5H20z"/>',

@@ -1,5 +1,5 @@
 import type { Rarity } from '../gen/types';
-import { moodForScene } from './compose';
+import { composeBar, moodForScene } from './compose';
 import { makeReverb, playNote } from './instruments';
 import { MUSIC_LEVEL, MusicEngine } from './music';
 
@@ -210,6 +210,27 @@ class Sfx {
       len,
       vel,
     );
+  }
+
+  /**
+   * A short sung tune for "sing a song": two bars of the melody from the buddy's scene
+   * music, on music-box bells with a soft bass. Music ducks underneath.
+   */
+  jingle(scene: string): void {
+    if (!this.on) return;
+    const m = moodForScene(scene === 'boxroom' ? 'studio' : scene);
+    const mood = m.density > 0 ? m : moodForScene('studio');
+    const step = 60 / Math.min(110, mood.bpm + 10) / 4;
+    const prev = { deg: 7 };
+    let tEnd = 0;
+    for (let bar = 0; bar < 2; bar++)
+      for (const e of composeBar(mood, bar, prev)) {
+        if (e.part !== 'melody' && e.inst !== 'bass') continue;
+        const at = (bar * 16 + e.step) * step;
+        this.inst(e.part === 'melody' ? 'bell' : 'bass', e.midi, at, e.len * step, e.vel);
+        tEnd = Math.max(tEnd, at + e.len * step);
+      }
+    this.duck(0.2, tEnd + 0.8);
   }
 
   /** Reveal fanfare: a short tune that grows with rarity. Music ducks underneath. */

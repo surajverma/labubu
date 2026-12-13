@@ -1,9 +1,9 @@
 {
   "name": "spinbuddies",
   "private": true,
-  "version": "0.3.8",
+  "version": "0.3.9",
   "type": "module",
-  "description": "SpinBuddies \u2014 a collectible blind-box vinyl toy app",
+  "description": "SpinBuddies — a collectible blind-box vinyl toy app",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -20,6 +20,8 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.6.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.6.0",

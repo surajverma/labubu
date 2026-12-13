@@ -14,6 +14,8 @@ import { h, icon } from '../dom';
 import { counter, rarityChip, seg } from '../widgets';
 import { VOICES, VoiceMimic, type MimicState, type VoiceId } from '../../audio/voice';
 import { voiceFor } from '../../gen/voice';
+import { BuddyChat } from '../chat';
+import type { BuddyAction } from '../../brain/brain';
 
 let hintShown = false;
 
@@ -42,6 +44,9 @@ export class HomeScreen implements Screen {
   private micBtn: HTMLElement;
   private voiceBar = h('div', { class: 'voices', role: 'radiogroup', 'aria-label': 'Buddy voice' });
   private mimic: VoiceMimic;
+  private chat: BuddyChat;
+  private chatBtn: HTMLElement;
+  private stackEl!: HTMLElement;
   private onHidden = () => {
     if (document.hidden) this.stopTalk();
   };
@@ -49,6 +54,34 @@ export class HomeScreen implements Screen {
   constructor(private app: App) {
     this.view = new CharacterView(app.stage);
     this.mimic = new VoiceMimic((s) => this.onMimic(s));
+    this.chat = new BuddyChat(app, {
+      context: () => {
+        const home = app.game.homeCharacter();
+        const own = home && this.spec === this.baseSpec ? home : undefined;
+        return {
+          spec: this.spec,
+          name: this.nameEl.textContent || this.spec.name,
+          now: new Date(),
+          foundAt: own?.foundAt,
+          buddies: app.game.save.collection.length,
+        };
+      },
+      voice: () => this.currentVoice(),
+      act: (a) => this.act(a),
+      onOpen: (open) => {
+        this.stackEl.classList.toggle('chatting', open);
+        if (open) this.stopTalk();
+      },
+    });
+    this.chatBtn = h(
+      'button',
+      {
+        class: 'iconbtn',
+        'aria-label': 'Chat with your buddy',
+        onclick: () => (app.tap(), this.chat.isOpen ? this.chat.close() : void this.chat.open()),
+      },
+      icon('chat', 22),
+    );
     this.micBtn = h(
       'button',
       {
@@ -87,13 +120,14 @@ export class HomeScreen implements Screen {
         this.boxesEl,
       ),
       h('div', { class: 'nameplate' }, this.nameEl, this.subEl),
+      this.chat.bubble,
       h('div', { class: 'spacer passthrough' }),
-      h(
+      (this.stackEl = h(
         'div',
         { class: 'stack', style: 'align-items:center;padding:0 16px' },
         this.voiceBar,
         this.hintEl,
-        h('div', { class: 'row' }, this.resetBtn, mode, this.micBtn),
+        h('div', { class: 'row home-controls' }, this.resetBtn, mode, this.micBtn, this.chatBtn),
         h(
           'button',
           {
@@ -106,7 +140,8 @@ export class HomeScreen implements Screen {
           icon('spin', 24),
           'Spin!',
         ),
-      ),
+        this.chat.el,
+      )),
     );
   }
 
@@ -126,7 +161,9 @@ export class HomeScreen implements Screen {
     );
     this.resetBtn.style.visibility = 'hidden';
     this.app.stage.resetView();
-    this.view.onFrame(() => this.view.rig?.setTalk(this.mimic.sample()));
+    this.view.onFrame((dt) =>
+      this.view.rig?.setTalk(Math.max(this.mimic.sample(), this.chat.level(dt))),
+    );
     document.addEventListener('visibilitychange', this.onHidden);
     this.voiceBar.style.display = 'none';
     this.app.stage.gestures = {
@@ -149,6 +186,7 @@ export class HomeScreen implements Screen {
 
   leave(): void {
     clearTimeout(this.hintTimer);
+    this.chat.close();
     this.stopTalk();
     document.removeEventListener('visibilitychange', this.onHidden);
     this.stopShake?.();
@@ -228,6 +266,7 @@ export class HomeScreen implements Screen {
   private async toggleTalk(): Promise<void> {
     this.app.tap();
     if (this.mimic.state !== 'off') return this.stopTalk();
+    this.chat.close();
     const g = this.app.game;
     if (!g.save.seen.includes('voice-intro')) {
       const ok = await this.app.confirm(
@@ -258,6 +297,30 @@ export class HomeScreen implements Screen {
     sfx.hold('mic', null);
     this.view.rig?.setTalk(0);
     this.voiceBar.style.display = 'none';
+  }
+
+  /** Acts out a chat answer. */
+  private act(a: BuddyAction): void {
+    const rig = this.view.rig;
+    if (!rig) return;
+    if (a === 'spin') return this.spin(1);
+    if (a === 'jump') {
+      rig.hop(1.1);
+      sfx.boing();
+      haptic.medium();
+      return;
+    }
+    if (a === 'giggle') {
+      rig.perform('bounce');
+      sfx.giggle();
+      return;
+    }
+    if (a === 'sing') {
+      rig.perform('dance');
+      sfx.jingle(this.spec.scene);
+      return;
+    }
+    rig.perform(a);
   }
 
   /** The buddy's own voice: a saved pick for owned buddies, else its natural voice. */

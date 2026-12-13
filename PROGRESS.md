@@ -267,6 +267,29 @@ Resume from this file + `SPEC.md`. Work happens on branch `ccr-20eb6c91-9t6qvs`.
   Reduce motion → none.
 - **Store screenshots regenerated** (`node scripts/store-screens.mjs`).
 
+## v0.3.9 — buddy chat (scripted brain)
+- Owner asked for "a local model … do activities, answer basic questions"; chose option 1
+  (scripted, offline, no model download). On-device LLM (option 2) left for later.
+- `src/brain/` — pure TS, no I/O: `text.ts` (normalize, number words, whole-word match),
+  `content.ts` (25 jokes, 15 riddles, 15 quiz, 20 facts, would-you-rather, story
+  templates, opposites, animal sounds, colour mixing), `brain.ts` (`Brain.reply(input,
+  ctx)` → `{text, action?, chips?}`). Order: unkind words → feelings/safety (scared, hurt,
+  bullied → "tell a grown-up you trust") → sad → stop → active game → games → about the
+  buddy (name, age, home, favourites seeded from its design, rarity, when found, collection
+  size) → knowledge (time, date, maths incl. "7 plus 5", counting, spelling, opposites,
+  animal sounds, colour mixing) → moves (spin, jump, dance, sing, wave…) → fallbacks.
+  `tests/brain.test.ts` (23 tests).
+- `src/audio/speech.ts`: `@capacitor-community/speech-recognition` (Android system
+  recogniser, no popup) / `webkitSpeechRecognition` on web; `@capacitor-community/text-to-
+  speech` with per-voice pitch/rate (Normal/Funny/Robot/Deep), emoji stripped.
+- `src/ui/chat.ts` `BuddyChat` on Home: chat button → first-time explanation (incl. that
+  the phone's speech service may be Google's), speech bubble over the buddy, "You: …"
+  line, suggestion chips, text box + send, big mic. Lip-sync while speaking, music ducked,
+  `sfx.jingle(scene)` for "sing". Closes on leave / repeat mode.
+- Privacy: `docs/privacy.md` + `store/data-safety.md` updated (owner to confirm the Play
+  form reading). `docs/screens/v0.3.9-buddy-chat.png`.
+- Not verifiable here: real Android speech recognition + TTS voices — owner to try on phone.
+
 ## v0.3.8 — louder voices, eye contact
 - **Talk playback louder** (owner: repeated voice too quiet): mic now opens with
   `echoCancellation: false` / `autoGainControl: false` (on Android, echo cancellation puts

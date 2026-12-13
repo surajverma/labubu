@@ -31,6 +31,15 @@ SpinBuddies is a collectible toy game. We built it to collect **no personal data
   just long enough to play it back, then thrown away. It is never saved to storage,
   never uploaded and never shared. Tap the button again (or leave Home) and the
   microphone turns off.
+- **Talking with your buddy** (optional): the chat button on Home lets you type, tap a
+  bubble or speak to your buddy. Its answers come from a small script built into the app;
+  nothing you type or say is sent to Spin Buddies or any AI service, and nothing is saved.
+  When you tap the chat microphone, the app asks your phone's built-in speech recognition
+  service to turn your words into text. That service belongs to your phone (on many
+  Android phones it is run by Google, and it may send the sound to Google to recognise
+  it, under Google's own privacy policy). Spin Buddies only receives the text, uses it
+  for the answer, and then forgets it. Answers are read aloud by your phone's built-in
+  text-to-speech voice. You can always type instead of speaking.
 - **Motion sensors**: to detect when you shake the phone to spin. Readings are used
   instantly and never stored or sent.
 

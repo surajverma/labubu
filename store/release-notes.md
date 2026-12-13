@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.9 — Chat with your buddy
+- Tap the chat button on Home and talk to your buddy! Ask questions, do simple sums, hear
+  jokes, riddles, facts and short stories, and play talking games (quiz, guess my number,
+  rock-paper-scissors, would you rather).
+- Speak with the microphone, type, or tap a bubble. Your buddy answers out loud in its own
+  voice and acts things out — spinning, dancing, jumping and singing.
+
 ## 0.3.8 — Louder voices and eye contact
 - When your buddy repeats you, it is now much louder and clearer.
 - Buddies look at you! They make eye contact, watch your finger, and follow you when you
