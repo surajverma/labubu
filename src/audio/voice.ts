@@ -1,4 +1,5 @@
 import { sfx } from './sfx';
+import { shiftVoice } from './pitch';
 import { VadSegmenter } from './vad';
 
 /**
@@ -17,6 +18,17 @@ export type VoiceId = (typeof VOICES)[number]['id'];
 export type MimicState = 'off' | 'listening' | 'hearing' | 'speaking';
 
 const BLOCK = 2048;
+
+/**
+ * Pitch and speed per voice. Pitch changes no longer slow the words down: Deep is lower
+ * at normal speed, Funny is higher and just a touch quicker.
+ */
+const SHAPE: Record<VoiceId, { pitch: number; speed: number }> = {
+  normal: { pitch: 1, speed: 1 },
+  funny: { pitch: 1.55, speed: 1.12 },
+  robot: { pitch: 1, speed: 1 },
+  deep: { pitch: 0.72, speed: 1 },
+};
 const PREROLL_S = 0.25;
 
 export class VoiceMimic {
@@ -31,6 +43,8 @@ export class VoiceMimic {
   private chunks: Float32Array[] = [];
   private preroll: Float32Array[] = [];
   private last: AudioBuffer | null = null;
+  /** Voice-shaped copies of `last`, made once per voice. */
+  private shaped = new Map<VoiceId, AudioBuffer>();
   private playing: AudioBufferSourceNode | null = null;
   private analyser: AnalyserNode | null = null;
   private meter = new Float32Array(1024);
@@ -93,6 +107,7 @@ export class VoiceMimic {
       } else if (ev === 'end') {
         this.chunks.push(data);
         this.last = this.toBuffer(ctx);
+        this.shaped.clear();
         this.chunks = [];
         this.play();
       }
@@ -140,6 +155,20 @@ export class VoiceMimic {
     return buf;
   }
 
+  /** The last recording reshaped for the current voice (cached per voice). */
+  private shapedBuffer(ctx: AudioContext, buf: AudioBuffer): AudioBuffer {
+    const { pitch, speed } = SHAPE[this.voice];
+    if (pitch === 1 && speed === 1) return buf;
+    let b = this.shaped.get(this.voice);
+    if (!b) {
+      const data = shiftVoice(buf.getChannelData(0), buf.sampleRate, pitch, speed);
+      b = ctx.createBuffer(1, data.length, buf.sampleRate);
+      b.getChannelData(0).set(data);
+      this.shaped.set(this.voice, b);
+    }
+    return b;
+  }
+
   /** Plays the last recording again (e.g. after picking another voice). */
   replay(): void {
     if (this.last && this.st !== 'speaking') this.play();
@@ -150,18 +179,14 @@ export class VoiceMimic {
     if (!ctx || !this.last) return;
     this.vad?.reset();
     const src = ctx.createBufferSource();
-    src.buffer = this.last;
+    src.buffer = this.shapedBuffer(ctx, this.last);
     const out = ctx.createGain();
     out.gain.value = 1;
     this.analyser = ctx.createAnalyser();
     this.analyser.fftSize = 2048;
     const nodes: AudioNode[] = [];
     switch (this.voice) {
-      case 'funny':
-        src.playbackRate.value = 1.6;
-        break;
       case 'deep':
-        src.playbackRate.value = 0.72;
         out.gain.value = 1.2;
         break;
       case 'robot': {
@@ -172,7 +197,7 @@ export class VoiceMimic {
         carrier.frequency.value = 60;
         carrier.connect(ring.gain);
         carrier.start();
-        carrier.stop(ctx.currentTime + this.last.duration + 0.5);
+        carrier.stop(ctx.currentTime + src.buffer.duration + 0.5);
         const delay = ctx.createDelay(0.05);
         delay.delayTime.value = 0.009;
         const fb = ctx.createGain();

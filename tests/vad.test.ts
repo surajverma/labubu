@@ -22,9 +22,9 @@ describe('voice activity segmenter', () => {
     expect(ev.filter((e) => e === 'start').length).toBe(1);
     expect(ev.filter((e) => e === 'end').length).toBe(1);
     const end = ev.indexOf('end');
-    // Ends ~0.7 s after the talking stops.
-    expect(end * B).toBeGreaterThan(2.8);
-    expect(end * B).toBeLessThan(3.1);
+    // Ends ~0.5 s after the talking stops.
+    expect(end * B).toBeGreaterThan(2.6);
+    expect(end * B).toBeLessThan(2.85);
   });
   it('discards very short sounds', () => {
     const ev = run([

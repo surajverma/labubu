@@ -25,7 +25,7 @@ export class VadSegmenter {
   private readonly o: Required<VadOptions>;
 
   constructor(o: VadOptions) {
-    this.o = { hangS: 0.7, minS: 0.35, maxS: 6, minLevel: 0.018, ...o };
+    this.o = { hangS: 0.5, minS: 0.3, maxS: 6, minLevel: 0.018, ...o };
   }
 
   /** Current speech threshold: well above the background noise floor. */
