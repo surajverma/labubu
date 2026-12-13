@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BuildCtx } from '../buildCtx';
 import { blobGeometry, latheProfile, ring, type BlobOptions } from '../geometry';
+import { seg } from '../detail';
 
 type Builder = (c: BuildCtx) => void;
 
@@ -104,9 +105,9 @@ export const HATS: Record<string, Builder> = {
     const pts = 5;
     for (let i = 0; i < pts; i++) {
       const a = (i / pts) * Math.PI * 2 + Math.PI / 2;
-      const ball = c.mesh(new THREE.SphereGeometry(0.05, 14, 10), gold, g);
+      const ball = c.mesh(new THREE.SphereGeometry(0.05, seg(14), seg(10)), gold, g);
       ball.position.set(Math.cos(a) * r * 1.1, 0.3, Math.sin(a) * r * 1.0);
-      const spike = c.mesh(new THREE.ConeGeometry(0.06, 0.14, 12), gold, g);
+      const spike = c.mesh(new THREE.ConeGeometry(0.06, 0.14, seg(12)), gold, g);
       spike.position.set(Math.cos(a) * r * 1.08, 0.22, Math.sin(a) * r * 0.98);
     }
     const gem = c.mesh(new THREE.OctahedronGeometry(0.06, 0), c.kit.plastic('#e8336e', 0.1), g);
@@ -136,7 +137,11 @@ export const HATS: Record<string, Builder> = {
     brim.rotation.y = Math.PI / 6;
     brim.scale.set(1, 1, 0.95);
     brim.position.y = -0.02;
-    const trim = c.mesh(new THREE.TorusGeometry(rx * 0.72, 0.025, 8, 3), c.kit.metal('#f3c443'), g);
+    const trim = c.mesh(
+      new THREE.TorusGeometry(rx * 0.72, 0.025, seg(8), seg(3)),
+      c.kit.metal('#f3c443'),
+      g,
+    );
     trim.rotation.x = Math.PI / 2;
     trim.rotation.z = Math.PI / 6;
     trim.position.y = 0.0;
@@ -225,7 +230,7 @@ export const HATS: Record<string, Builder> = {
       p.rotation.z = -ang;
     }
     c.mesh(
-      new THREE.SphereGeometry(0.075, 18, 12),
+      new THREE.SphereGeometry(0.075, seg(18), seg(12)),
       c.kit.vinyl(c.spec.palette.hatAlt, 'glossy'),
       g,
     ).position.z = 0.05;
@@ -250,7 +255,11 @@ export const HATS: Record<string, Builder> = {
     );
     visor.position.copy(a.pos).add(new THREE.Vector3(0, 0.0, 0.12));
     visor.rotation.x = 0.12;
-    const btn = c.mesh(new THREE.SphereGeometry(0.045, 12, 8), c.kit.fabric(pal.hatAlt), crown);
+    const btn = c.mesh(
+      new THREE.SphereGeometry(0.045, seg(12), seg(8)),
+      c.kit.fabric(pal.hatAlt),
+      crown,
+    );
     btn.position.y = c.head.top * 1.05;
   },
 
@@ -312,10 +321,10 @@ export const HATS: Record<string, Builder> = {
     );
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
-      const puff = c.mesh(new THREE.SphereGeometry(0.2, 20, 14), white, g);
+      const puff = c.mesh(new THREE.SphereGeometry(0.2, seg(20), seg(14)), white, g);
       puff.position.set(Math.cos(a) * r * 0.55, 0.34, Math.sin(a) * r * 0.5);
     }
-    c.mesh(new THREE.SphereGeometry(0.22, 20, 14), white, g).position.y = 0.42;
+    c.mesh(new THREE.SphereGeometry(0.22, seg(20), seg(14)), white, g).position.y = 0.42;
   },
 
   beret: (c) => {
@@ -331,8 +340,11 @@ export const HATS: Record<string, Builder> = {
       c.kit.fabric(pal.hat),
       g,
     ).position.y = 0.06;
-    c.mesh(new THREE.CylinderGeometry(0.018, 0.03, 0.08, 10), c.kit.fabric(pal.hat), g).position.y =
-      0.21;
+    c.mesh(
+      new THREE.CylinderGeometry(0.018, 0.03, 0.08, seg(10)),
+      c.kit.fabric(pal.hat),
+      g,
+    ).position.y = 0.21;
   },
 
   propeller: (c) => {
@@ -344,8 +356,11 @@ export const HATS: Record<string, Builder> = {
     );
     crown.rotation.x = -0.05;
     const g = topGroup(c, 0.02, -0.05);
-    c.mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 8), c.kit.metal('#cfd6e3'), g).position.y =
-      0.06;
+    c.mesh(
+      new THREE.CylinderGeometry(0.02, 0.02, 0.12, seg(8)),
+      c.kit.metal('#cfd6e3'),
+      g,
+    ).position.y = 0.06;
     const prop = new THREE.Group();
     prop.position.y = 0.13;
     prop.name = 'spinner';
@@ -359,7 +374,7 @@ export const HATS: Record<string, Builder> = {
       blade.position.x = s * 0.16;
       blade.rotation.x = s * 0.3;
     }
-    c.mesh(new THREE.SphereGeometry(0.035, 12, 8), c.kit.plastic(pal.hatAlt), prop);
+    c.mesh(new THREE.SphereGeometry(0.035, seg(12), seg(8)), c.kit.plastic(pal.hatAlt), prop);
   },
 
   bow: (c) => {
@@ -384,7 +399,7 @@ export const HATS: Record<string, Builder> = {
       lobe.position.x = s * 0.12;
       lobe.rotation.z = s * -0.25;
     }
-    c.mesh(new THREE.SphereGeometry(0.06, 14, 10), m, g).position.z = 0.03;
+    c.mesh(new THREE.SphereGeometry(0.06, seg(14), seg(10)), m, g).position.z = 0.03;
   },
 
   // --- Phase 2 ---
@@ -535,7 +550,7 @@ export const HATS: Record<string, Builder> = {
   tiara: (c) => {
     const g = topGroup(c, 0.14, -0.35);
     const silver = c.kit.metal('#e8ecf5');
-    const arc = new THREE.TorusGeometry(c.head.params.rx * 0.7, 0.02, 8, 40, Math.PI);
+    const arc = new THREE.TorusGeometry(c.head.params.rx * 0.7, 0.02, seg(8), seg(40), Math.PI);
     const m = c.mesh(arc, silver, g);
     m.rotation.x = 0;
     m.rotation.z = 0;
@@ -583,7 +598,7 @@ export const HATS: Record<string, Builder> = {
     const pal = c.spec.palette;
     const r = c.head.params.rx;
     const band = c.mesh(
-      new THREE.TorusGeometry(r * 1.02, 0.03, 8, 40, Math.PI),
+      new THREE.TorusGeometry(r * 1.02, 0.03, seg(8), seg(40), Math.PI),
       c.kit.plastic(pal.hatAlt),
       c.head.group,
     );
@@ -609,13 +624,13 @@ export const HATS: Record<string, Builder> = {
     for (const s of [-1, 1]) {
       const a = c.head.anchor(28 * s, 58);
       const eye = c.mesh(
-        new THREE.SphereGeometry(0.13, 18, 14),
+        new THREE.SphereGeometry(0.13, seg(18), seg(14)),
         c.kit.fabric('#6fcf5f'),
         c.head.group,
       );
       eye.position.copy(a.pos).multiplyScalar(1.07);
       const w = c.mesh(
-        new THREE.SphereGeometry(0.085, 16, 12),
+        new THREE.SphereGeometry(0.085, seg(16), seg(12)),
         c.kit.plastic('#ffffff', 0.3),
         c.head.group,
       );
@@ -624,7 +639,7 @@ export const HATS: Record<string, Builder> = {
         .multiplyScalar(1.07)
         .add(new THREE.Vector3(0, 0.02, 0.07));
       const p = c.mesh(
-        new THREE.SphereGeometry(0.045, 12, 8),
+        new THREE.SphereGeometry(0.045, seg(12), seg(8)),
         c.kit.plastic('#1e1e28', 0.2),
         c.head.group,
       );

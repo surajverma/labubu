@@ -210,29 +210,67 @@ export class App {
   /** Switch to a top-level screen (clears the push stack). */
   go(id: string, params?: Record<string, unknown>): void {
     this.stack = [{ id, params }];
-    this.show(id, params);
+    this.show(id, params, 'tab');
   }
 
   /** Push a screen on top (Android back returns to the previous one). */
   push(id: string, params?: Record<string, unknown>): void {
     this.stack.push({ id, params });
-    this.show(id, params);
+    this.show(id, params, 'push');
   }
 
-  private show(id: string, params?: Record<string, unknown>): void {
+  /**
+   * Shows a screen with a short, direction-aware transition: pushed screens slide in from
+   * the right, Back slides from the left, tab switches rise gently. The old screen fades
+   * out underneath, and a 3D-to-3D change dips the 3D view instead of cutting.
+   */
+  private show(
+    id: string,
+    params?: Record<string, unknown>,
+    dir: 'push' | 'back' | 'tab' = 'tab',
+  ): void {
     const next = this.screen(id);
-    if (this.current) {
-      this.current.leave();
-      this.current.el.remove();
+    const prev = this.current;
+    const motion = !this.reducedMotion();
+    if (prev) {
+      prev.leave();
+      if (motion && prev !== next && prev.el.classList.contains('solid')) {
+        // Fade the old page out underneath the new one.
+        prev.el.classList.add('leaving');
+        prev.el
+          .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' })
+          .finished.catch(() => {})
+          .finally(() => {
+            prev.el.classList.remove('leaving');
+            if (this.current !== prev) prev.el.remove();
+          });
+      } else prev.el.remove();
     }
     this.closeAllModals();
     this.current = next;
+    next.el.classList.remove('leaving', 'in-push', 'in-back', 'in-tab');
+    if (motion) {
+      void next.el.offsetWidth; // restart the CSS animation
+      next.el.classList.add(`in-${dir}`);
+    }
     this.screensEl.append(next.el);
+    if (motion && prev?.uses3D && next.uses3D && prev !== next)
+      this.canvas.animate([{ opacity: 0.25 }, { opacity: 1 }], {
+        duration: 320,
+        easing: 'ease-out',
+      });
     this.canvas.classList.toggle('hidden', !next.uses3D);
     if (next.uses3D) this.stage.start();
     else this.stage.stop();
     next.enter(params);
     this.updateTabs();
+  }
+
+  private reducedMotion(): boolean {
+    return (
+      this.game.save.settings.reducedMotion ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    );
   }
 
   /** Android back button / Escape. */
@@ -245,7 +283,7 @@ export class App {
     if (this.stack.length > 1) {
       this.stack.pop();
       const prev = this.stack[this.stack.length - 1]!;
-      this.show(prev.id, prev.params);
+      this.show(prev.id, prev.params, 'back');
       return;
     }
     if (this.current?.id !== 'home') {

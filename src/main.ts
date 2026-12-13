@@ -7,6 +7,7 @@ import { DetailScreen } from './ui/screens/detail';
 import { SettingsScreen, DEV_ACTIONS } from './ui/screens/settings';
 import { OrdersScreen } from './ui/screens/orders';
 import { OrderScreen } from './ui/screens/order';
+import { ShelfScreen } from './ui/screens/shelf';
 import { ProfileScreen } from './ui/screens/profile';
 import { newAchievements } from './game/achievements';
 import { dayKey } from './game/time';
@@ -17,6 +18,7 @@ import { haptic } from './platform';
 import './ui/features/economyUi';
 import './ui/features/gifts';
 import { checkDaily } from './ui/features/daily';
+import { startTourIfNew } from './ui/tour';
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -35,6 +37,7 @@ async function boot(): Promise<void> {
   app.register('orders', () => new OrdersScreen(app));
   app.register('order', () => new OrderScreen(app));
   app.register('profile', () => new ProfileScreen(app));
+  app.register('shelf', () => new ShelfScreen(app));
 
   // Set completion → badge (+ coins from Phase 2).
   app.game.hooks.push((g, reason) => {
@@ -98,6 +101,7 @@ async function boot(): Promise<void> {
     });
   app.onForeground.push(() => checkDaily(app));
   await app.start();
+  startTourIfNew(app);
   (window as unknown as { __app: App; __ready: boolean }).__app = app;
   (window as unknown as { __ready: boolean }).__ready = true;
 }

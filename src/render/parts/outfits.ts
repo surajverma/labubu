@@ -8,6 +8,7 @@ import {
   type BlobOptions,
   type BlobParams,
 } from '../geometry';
+import { seg } from '../detail';
 
 type Builder = (c: BuildCtx) => void;
 
@@ -93,7 +94,7 @@ function pants(c: BuildCtx, mat: THREE.Material): void {
 
 function button(c: BuildCtx, mat: THREE.Material, az: number, el: number, r = 0.035): void {
   const a = c.body.anchor(az, el);
-  const b = c.mesh(new THREE.CylinderGeometry(r, r, 0.02, 14), mat, c.body.group);
+  const b = c.mesh(new THREE.CylinderGeometry(r, r, 0.02, seg(14)), mat, c.body.group);
   b.position.copy(a.pos).addScaledVector(a.normal, 0.025);
   b.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.normal);
 }
@@ -195,7 +196,11 @@ function bodyR(c: BuildCtx, tFrac: number): number {
 function helmet(c: BuildCtx, glassTint: string, ringColor: string): void {
   const hp = c.head.params;
   const R = Math.max(hp.rx, hp.ry, hp.rz) * 1.22;
-  const g = c.mesh(new THREE.SphereGeometry(R, 48, 32), c.kit.glass(glassTint), c.head.group);
+  const g = c.mesh(
+    new THREE.SphereGeometry(R, seg(48), seg(32)),
+    c.kit.glass(glassTint),
+    c.head.group,
+  );
   g.position.y = 0.06;
   g.renderOrder = 5;
   g.name = 'helmet';
@@ -205,7 +210,7 @@ function helmet(c: BuildCtx, glassTint: string, ringColor: string): void {
 
 /** Sphere with a circular window cut out at the front (+z), half-angle in radians. */
 function sphereWithWindow(R: number, half: number): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(R, 48, 32).toNonIndexed();
+  const g = new THREE.SphereGeometry(R, seg(48), seg(32)).toNonIndexed();
   const pos = g.getAttribute('position') as THREE.BufferAttribute;
   const keep: number[] = [];
   const nrm: number[] = [];
@@ -314,7 +319,7 @@ export const OUTFITS: Record<string, Builder> = {
     panel.lookAt(panel.position.clone().add(a.normal));
     for (let i = 0; i < 3; i++) {
       const b = c.mesh(
-        new THREE.SphereGeometry(0.025, 10, 8),
+        new THREE.SphereGeometry(0.025, seg(10), seg(8)),
         c.kit.glow([pal.accent, '#ff5d5d', '#5dff9d'][i]!, 0.8),
         panel,
       );
@@ -339,7 +344,7 @@ export const OUTFITS: Record<string, Builder> = {
     );
     hem(c, c.kit.fabric(pal.outfitAlt), 0.5, 0.028);
     for (const arm of c.body.arms) {
-      const puff = c.mesh(new THREE.SphereGeometry(0.14, 16, 12), m, arm.parent!);
+      const puff = c.mesh(new THREE.SphereGeometry(0.14, seg(16), seg(12)), m, arm.parent!);
       puff.position.y = -0.04;
     }
     const bow = c.body.anchor(0, 20);
@@ -450,8 +455,8 @@ export const OUTFITS: Record<string, Builder> = {
       rT,
       rT * 2.1,
       h,
-      36,
-      8,
+      seg(36),
+      seg(8),
       true,
       Math.PI * 0.45,
       Math.PI * 1.1,
@@ -471,7 +476,7 @@ export const OUTFITS: Record<string, Builder> = {
     // Hero badge on the chest so the cape reads from the front.
     const badgeAt = c.body.anchor(0, 22);
     const badge = c.mesh(
-      new THREE.CylinderGeometry(0.1, 0.1, 0.03, 5),
+      new THREE.CylinderGeometry(0.1, 0.1, 0.03, seg(5)),
       c.kit.plastic(pal.outfitAlt, 0.3),
       c.body.group,
     );
@@ -485,7 +490,7 @@ export const OUTFITS: Record<string, Builder> = {
     star.position.copy(badgeAt.pos).addScaledVector(badgeAt.normal, 0.05);
     for (const s of [-1, 1]) {
       const clasp = c.mesh(
-        new THREE.SphereGeometry(0.045, 12, 8),
+        new THREE.SphereGeometry(0.045, seg(12), seg(8)),
         c.kit.metal('#f2c14e'),
         c.body.group,
       );
@@ -558,7 +563,11 @@ export const OUTFITS: Record<string, Builder> = {
       }),
     );
     const r = bodyR(c, 0.62);
-    const tor = c.mesh(new THREE.TorusGeometry(r * 1.08, 0.13, 20, 56), mat, c.body.group);
+    const tor = c.mesh(
+      new THREE.TorusGeometry(r * 1.08, 0.13, seg(20), seg(56)),
+      mat,
+      c.body.group,
+    );
     tor.rotation.x = Math.PI / 2;
     tor.position.y = bodyY(c, 0.62);
     tor.scale.set(1, c.body.params.rz / c.body.params.rx + 0.1, 1);
@@ -606,7 +615,7 @@ export const OUTFITS: Record<string, Builder> = {
     const dome = c.mesh(sphereWithWindow(R, 0.72), brass, c.head.group);
     dome.position.y = 0.06;
     const rim = c.mesh(
-      new THREE.TorusGeometry(R * Math.sin(0.72), 0.05, 10, 40),
+      new THREE.TorusGeometry(R * Math.sin(0.72), 0.05, seg(10), seg(40)),
       brass,
       c.head.group,
     );
@@ -614,7 +623,7 @@ export const OUTFITS: Record<string, Builder> = {
     const collar = c.mesh(ring(R * 0.62, 0.08), brass, c.head.group);
     collar.position.y = -R * 0.72 + 0.06;
     for (const s of [-1, 1]) {
-      const bolt = c.mesh(new THREE.SphereGeometry(0.04, 10, 8), brass, c.head.group);
+      const bolt = c.mesh(new THREE.SphereGeometry(0.04, seg(10), seg(8)), brass, c.head.group);
       bolt.position.set(s * R * 0.72, 0.06, R * 0.7);
     }
   },
@@ -691,7 +700,7 @@ export const OUTFITS: Record<string, Builder> = {
     sleeves(c, steel, 0.5);
     for (const arm of c.body.arms) {
       const pad = c.mesh(
-        new THREE.SphereGeometry(0.15, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.SphereGeometry(0.15, seg(16), seg(10), 0, Math.PI * 2, 0, Math.PI / 2),
         steel,
         arm.parent!,
       );

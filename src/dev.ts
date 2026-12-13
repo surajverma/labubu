@@ -224,7 +224,8 @@ async function leakTest(params: URLSearchParams): Promise<void> {
 function trisReport(params: URLSearchParams): void {
   const seed = params.get('seed') ?? 'NUFF-3F4N';
   const spec = generateCharacter(seed, Number(params.get('v') ?? 2));
-  const rig = buildCharacter(spec, { quality: 'high' });
+  const q = (params.get('quality') ?? 'high') as 'low' | 'medium' | 'high';
+  const rig = buildCharacter(spec, { quality: q });
   const rows: [string, number][] = [];
   const count = (o: THREE.Object3D, prefix: string) =>
     o.traverse((m) => {

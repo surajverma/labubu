@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BuildCtx } from '../buildCtx';
 import { blobGeometry, capsule, latheProfile, ring, roundedBox, taperedTube } from '../geometry';
+import { seg } from '../detail';
 
 type Builder = (c: BuildCtx) => void;
 
@@ -19,7 +20,7 @@ function stick(
   r: number,
   mat: THREE.Material,
 ): THREE.Mesh {
-  const m = c.mesh(new THREE.CylinderGeometry(r, r, len, 10), mat, g);
+  const m = c.mesh(new THREE.CylinderGeometry(r, r, len, seg(10)), mat, g);
   m.position.y = len / 2 - 0.05;
   return m;
 }
@@ -48,7 +49,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     b.position.copy(top).add(new THREE.Vector3(0, 0.28, 0));
     b.name = 'balloon';
     const knot = c.mesh(
-      new THREE.ConeGeometry(0.035, 0.05, 10),
+      new THREE.ConeGeometry(0.035, 0.05, seg(10)),
       c.kit.vinyl(c.spec.palette.accent, 'glossy'),
       g,
     );
@@ -85,7 +86,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     const top = c.body.cy + p.ry * 0.86;
     const r = c.body.anchor(90, 60).pos.x;
     const m = c.mesh(
-      new THREE.TorusGeometry(Math.abs(r) * 0.92, 0.075, 14, 40),
+      new THREE.TorusGeometry(Math.abs(r) * 0.92, 0.075, seg(14), seg(40)),
       c.kit.fabric(pal.accent),
       c.body.group,
     );
@@ -146,7 +147,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     ctx.stroke();
     const t = c.kit.ownTexture(new THREE.CanvasTexture(cv));
     t.colorSpace = THREE.SRGBColorSpace;
-    const candy = new THREE.CylinderGeometry(0.15, 0.15, 0.05, 40);
+    const candy = new THREE.CylinderGeometry(0.15, 0.15, 0.05, seg(40));
     const mat = c.kit.own(
       new THREE.MeshPhysicalMaterial({ map: t, roughness: 0.15, clearcoat: 1 }),
     );
@@ -175,7 +176,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     mat.side = THREE.DoubleSide;
     const cm = c.mesh(canopy, mat, g);
     cm.position.y = 1.76;
-    c.mesh(new THREE.SphereGeometry(0.03, 10, 8), mat, g).position.y = 2.03;
+    c.mesh(new THREE.SphereGeometry(0.03, seg(10), seg(8)), mat, g).position.y = 2.03;
     const hook = new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(0, -0.05, 0),
       new THREE.Vector3(0, -0.15, 0),
@@ -192,12 +193,12 @@ export const ACCESSORIES: Record<string, Builder> = {
     g.scale.setScalar(1.3);
     c.body.group.add(g);
     for (const s of [-1, 1]) {
-      const lobe = c.mesh(new THREE.ConeGeometry(0.075, 0.13, 4), c.kit.fabric(pal.accent), g);
+      const lobe = c.mesh(new THREE.ConeGeometry(0.075, 0.13, seg(4)), c.kit.fabric(pal.accent), g);
       lobe.rotation.z = (s * Math.PI) / 2;
       lobe.position.x = s * 0.06;
       lobe.scale.z = 0.5;
     }
-    c.mesh(new THREE.SphereGeometry(0.035, 10, 8), c.kit.fabric(pal.accent), g);
+    c.mesh(new THREE.SphereGeometry(0.035, seg(10), seg(8)), c.kit.fabric(pal.accent), g);
   },
 
   glasses: (c) => {
@@ -207,7 +208,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     c.head.group.add(g);
     const frame = c.kit.plastic(c.spec.palette.accent, 0.25);
     for (const s of [-1, 1]) {
-      const r = c.mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 32), frame, g);
+      const r = c.mesh(new THREE.TorusGeometry(0.13, 0.018, seg(8), seg(32)), frame, g);
       r.position.set(s * 0.22, 0, -0.02);
       r.rotation.y = s * 0.18;
       const lens = c.mesh(new THREE.CircleGeometry(0.125, 28), c.kit.glass('#ffffff'), g);
@@ -265,16 +266,27 @@ export const ACCESSORIES: Record<string, Builder> = {
 
   icecream: (c) => {
     const g = inHand(c);
-    const cone = c.mesh(new THREE.ConeGeometry(0.08, 0.22, 16), c.kit.plastic('#e2a865', 0.7), g);
+    const cone = c.mesh(
+      new THREE.ConeGeometry(0.08, 0.22, seg(16)),
+      c.kit.plastic('#e2a865', 0.7),
+      g,
+    );
     cone.rotation.x = Math.PI;
     cone.position.y = 0.08;
     const cols = ['#ffd1dc', '#c9f2d0', '#fff1b8'];
     cols.forEach((col, i) => {
-      const s = c.mesh(new THREE.SphereGeometry(0.09, 18, 12), c.kit.plastic(col, 0.6), g);
+      const s = c.mesh(
+        new THREE.SphereGeometry(0.09, seg(18), seg(12)),
+        c.kit.plastic(col, 0.6),
+        g,
+      );
       s.position.y = 0.22 + i * 0.12;
     });
-    c.mesh(new THREE.SphereGeometry(0.03, 10, 8), c.kit.plastic('#e8334a', 0.2), g).position.y =
-      0.55;
+    c.mesh(
+      new THREE.SphereGeometry(0.03, seg(10), seg(8)),
+      c.kit.plastic('#e8334a', 0.2),
+      g,
+    ).position.y = 0.55;
   },
 
   camera: (c) => {
@@ -282,17 +294,17 @@ export const ACCESSORIES: Record<string, Builder> = {
     const body = c.mesh(roundedBox(0.26, 0.17, 0.12, 0.04), c.kit.plastic('#2c2f3a', 0.4), g);
     body.position.y = 0.08;
     const lens = c.mesh(
-      new THREE.CylinderGeometry(0.06, 0.06, 0.08, 20),
+      new THREE.CylinderGeometry(0.06, 0.06, 0.08, seg(20)),
       c.kit.plastic('#555c6e', 0.25),
       g,
     );
     lens.rotation.x = Math.PI / 2;
     lens.position.set(0, 0.08, 0.08);
-    c.mesh(new THREE.SphereGeometry(0.02, 8, 6), c.kit.glow('#ff5d5d', 1), g).position.set(
-      0.09,
-      0.15,
-      0.05,
-    );
+    c.mesh(
+      new THREE.SphereGeometry(0.02, seg(8), seg(6)),
+      c.kit.glow('#ff5d5d', 1),
+      g,
+    ).position.set(0.09, 0.15, 0.05);
   },
 
   skateboard: (c) => {
@@ -305,7 +317,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     for (const sx of [-0.3, 0.3])
       for (const sz of [-0.1, 0.1]) {
         const w = c.mesh(
-          new THREE.CylinderGeometry(0.035, 0.035, 0.035, 12),
+          new THREE.CylinderGeometry(0.035, 0.035, 0.035, seg(12)),
           c.kit.plastic('#fafafa'),
           c.root,
         );
@@ -320,7 +332,7 @@ export const ACCESSORIES: Record<string, Builder> = {
     g.rotation.z = -0.35;
     stick(c, g, 0.3, 0.014, c.kit.plastic('#ff8fc7', 0.3));
     c.mesh(
-      new THREE.TorusGeometry(0.07, 0.014, 8, 24),
+      new THREE.TorusGeometry(0.07, 0.014, seg(8), seg(24)),
       c.kit.plastic('#ff8fc7', 0.3),
       g,
     ).position.y = 0.33;
@@ -337,7 +349,7 @@ export const ACCESSORIES: Record<string, Builder> = {
       }),
     );
     for (let i = 0; i < 4; i++) {
-      const b = c.mesh(new THREE.SphereGeometry(0.05 + i * 0.015, 18, 12), bub, g);
+      const b = c.mesh(new THREE.SphereGeometry(0.05 + i * 0.015, seg(18), seg(12)), bub, g);
       b.position.set(0.12 + i * 0.12, 0.45 + i * 0.14, -0.05 * i);
     }
   },
@@ -364,13 +376,21 @@ export const ACCESSORIES: Record<string, Builder> = {
   teddy: (c) => {
     const g = inHand(c, true);
     const fur = c.kit.fabric('#c9915e');
-    const b = c.mesh(new THREE.SphereGeometry(0.1, 16, 12), fur, g);
+    const b = c.mesh(new THREE.SphereGeometry(0.1, seg(16), seg(12)), fur, g);
     b.position.y = 0.04;
-    const h = c.mesh(new THREE.SphereGeometry(0.085, 16, 12), fur, g);
+    const h = c.mesh(new THREE.SphereGeometry(0.085, seg(16), seg(12)), fur, g);
     h.position.y = 0.19;
     for (const s of [-1, 1])
-      c.mesh(new THREE.SphereGeometry(0.035, 10, 8), fur, g).position.set(s * 0.06, 0.26, 0);
-    const snout = c.mesh(new THREE.SphereGeometry(0.03, 10, 8), c.kit.fabric('#f1d2b0'), g);
+      c.mesh(new THREE.SphereGeometry(0.035, seg(10), seg(8)), fur, g).position.set(
+        s * 0.06,
+        0.26,
+        0,
+      );
+    const snout = c.mesh(
+      new THREE.SphereGeometry(0.03, seg(10), seg(8)),
+      c.kit.fabric('#f1d2b0'),
+      g,
+    );
     snout.position.set(0, 0.18, 0.075);
   },
 };

@@ -174,14 +174,24 @@ export class BoxScreen implements Screen {
       special
         ? h(
             'button',
-            { class: 'btn', style: 'min-width:240px', onclick: () => this.open() },
+            {
+              class: 'btn',
+              style: 'min-width:240px',
+              'data-tour': 'open',
+              onclick: () => this.open(),
+            },
             icon('gift', 24),
             'Open it!',
           )
         : n > 0
           ? h(
               'button',
-              { class: 'btn', style: 'min-width:240px', onclick: () => this.open() },
+              {
+                class: 'btn',
+                style: 'min-width:240px',
+                'data-tour': 'open',
+                onclick: () => this.open(),
+              },
               icon('gift', 24),
               `Open a box (${n})`,
             )

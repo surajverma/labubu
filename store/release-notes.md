@@ -1,5 +1,12 @@
 # Release notes
 
+## 0.3.7 — Shelf, tour and clearer voices
+- Talk to your buddy: voices now keep normal speed — Deep is low but no longer slow, and
+  your buddy answers sooner.
+- New 3D shelf: see your buddies standing in a display cabinet, swipe through the pages.
+- New players get a short guided tour from Buddy.
+- Smoother screen changes.
+
 ## 0.3.6 — Music and sound
 - Every scene now has its own tune: beachy marimba, snowy music-box bells, dreamy space
   flute, bouncy candy beats, a cozy lullaby and more.

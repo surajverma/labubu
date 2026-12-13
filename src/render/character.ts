@@ -22,6 +22,7 @@ import { EARS } from './parts/ears';
 import { HATS } from './parts/hats';
 import { OUTFITS } from './parts/outfits';
 import { ACCESSORIES } from './parts/accessories';
+import { withDetail } from './detail';
 
 export type Quality = 'low' | 'medium' | 'high';
 
@@ -74,8 +75,17 @@ const easeOutBack = (t: number, s = 1.25) => {
 
 export function buildCharacter(
   spec: CharacterSpec,
-  opts: { quality?: Quality; faceRes?: number } = {},
+  opts: {
+    quality?: Quality;
+    faceRes?: number;
+    /** Geometry detail (1 = full). Lower for crowd views like the 3D shelf. */
+    detail?: number;
+  } = {},
 ): CharacterRig {
+  return withDetail(opts.detail ?? 1, () => build(spec, opts));
+}
+
+function build(spec: CharacterSpec, opts: { quality?: Quality; faceRes?: number }): CharacterRig {
   const quality = opts.quality ?? 'high';
   const segScale = quality === 'low' ? 0.6 : quality === 'medium' ? 0.8 : 1;
   const kit = new MaterialKit(quality, false);

@@ -242,6 +242,31 @@ Resume from this file + `SPEC.md`. Work happens on branch `ccr-20eb6c91-9t6qvs`.
   WAVs. All moods sit at −25…−28 dB RMS, peaks ≤ 0.4.
 - Music is still **off by default** for new players (unchanged); owner to judge by ear.
 
+## Polish batch 5 (v0.3.7) — flow, shelf, voices
+- **Talk voices keep natural speed** (owner: "the voice it repeats is very slow"): Deep
+  used to drop pitch by playing at 0.72× speed. Now `src/audio/pitch.ts` (WSOLA
+  time-stretch + resample, tested in `tests/pitch.test.ts`) changes pitch without changing
+  speed: Deep 0.72 pitch at 1.0 speed, Funny 1.55 pitch at 1.12 speed; shaped buffers are
+  cached per voice. The buddy also answers sooner (end-of-speech pause 0.7 → 0.5 s).
+- **Guided first launch** (`src/ui/tour.ts`): the guide buddy's speech bubble + spotlight
+  walks a new player through Spin → Boxes → open first box → Book; each step advances on
+  the real action, hides on other screens or under sheets, never blocks taps, "Skip
+  tour" ends it (`seen: 'tour'`). Off under webdriver unless `?tour=1` (keeps scripts
+  stable). Targets use `data-tour` attributes. `docs/screens/v0.3.7-tour-*.png`.
+- **3D shelf** (`src/ui/screens/shelf.ts`, `src/render/shelf.ts`): Book → "Shelf" shows
+  the current filter/sort as a wooden display cabinet, 6 buddies per page (3 shelves × 2)
+  with rarity plaques, twinkling fairy lights and mystery boxes in empty slots. Swipe
+  sideways (finger-following, rubber-band at ends) or arrows to page; buddies hop in one
+  per frame; tap a buddy → reaction + sound → details. Stage gained
+  `gestures.onDragX`. New `src/render/detail.ts`: every part's segment counts go through
+  `seg()`; `buildCharacter({ detail })` builds lighter buddies (shelf uses 0.45 → ~38k
+  tris for a full shelf, was 129k). Default detail 1 = unchanged look (golden tests pass).
+  Memory checked: geometries return to baseline after paging and leaving.
+- **Screen transitions**: pushes slide in from the right, Back from the left, tabs rise;
+  the old solid page fades out underneath; 3D→3D dips the canvas instead of cutting.
+  Reduce motion → none.
+- **Store screenshots regenerated** (`node scripts/store-screens.mjs`).
+
 ## Final review (Milestone 15) — spec vs. build
 Done as specified: original art only (CREDITS.md); Vite + TS strict + Three.js + Capacitor 8
 with all 8 plugins; seeded generator with generator versions + golden locks; all Phase 1 +

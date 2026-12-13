@@ -4,6 +4,7 @@ import { MASCOT } from '../../gen/mascot';
 import type { CharacterSpec } from '../../gen/types';
 import { displayName, specFor } from '../../game/game';
 import { sfx } from '../../audio/sfx';
+import { tourActive } from '../tour';
 import { haptic, watchShake, requestMotionPermission } from '../../platform';
 import { randomSeed } from '../../rng';
 import type { App, Screen } from '../app';
@@ -100,6 +101,7 @@ export class HomeScreen implements Screen {
             style: 'min-width:220px',
             onclick: () => this.spin(1),
             'aria-label': 'Spin',
+            'data-tour': 'spin',
           },
           icon('spin', 24),
           'Spin!',
@@ -137,7 +139,7 @@ export class HomeScreen implements Screen {
     void requestMotionPermission().then((ok) => {
       if (ok) this.stopShake = watchShake(() => this.spin(1));
     });
-    if (!g.save.collection.length && g.save.boxes > 0)
+    if (!g.save.collection.length && g.save.boxes > 0 && !tourActive())
       this.hintTimer = window.setTimeout(() => {
         if (this.app.currentId !== 'home' || hintShown || this.app.hasModal) return;
         hintShown = true;

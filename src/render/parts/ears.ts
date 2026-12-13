@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { alignY, type BuildCtx } from '../buildCtx';
 import { blobGeometry, capsule, latheProfile, taperedTube } from '../geometry';
+import { seg } from '../detail';
 
 type Builder = (c: BuildCtx) => void;
 
@@ -189,7 +190,7 @@ export const EARS: Record<string, Builder> = {
       g,
     );
     const ball = c.mesh(
-      new THREE.SphereGeometry(0.075, 20, 14),
+      new THREE.SphereGeometry(0.075, seg(20), seg(14)),
       c.kit.glow(c.spec.palette.accent, 0.6),
       g,
     );
@@ -432,7 +433,7 @@ export const EARS: Record<string, Builder> = {
       p.rotation.x = 0.35;
     }
     c.mesh(
-      new THREE.SphereGeometry(0.055, 16, 12),
+      new THREE.SphereGeometry(0.055, seg(16), seg(12)),
       c.kit.vinyl('#ffd23f', 'glossy'),
       g,
     ).position.y = 0.21;
@@ -462,7 +463,7 @@ export const EARS: Record<string, Builder> = {
           g,
         );
         const b = c.mesh(
-          new THREE.SphereGeometry(0.06, 16, 12),
+          new THREE.SphereGeometry(0.06, seg(16), seg(12)),
           c.kit.plastic(c.spec.palette.ink, 0.3),
           g,
         );

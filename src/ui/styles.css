@@ -77,7 +77,31 @@ button {
   padding-top: calc(var(--safe-top) + 12px);
   padding-bottom: calc(var(--safe-bottom) + var(--tabbar-h) + 14px);
   pointer-events: none;
+}
+.screen.in-tab {
   animation: screen-in 0.28s ease-out;
+}
+.screen.in-push {
+  animation: screen-push 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.screen.in-back {
+  animation: screen-back 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.screen.leaving,
+.screen.leaving * {
+  pointer-events: none !important;
+}
+@keyframes screen-push {
+  from {
+    opacity: 0;
+    transform: translateX(42px);
+  }
+}
+@keyframes screen-back {
+  from {
+    opacity: 0;
+    transform: translateX(-42px);
+  }
 }
 .screen.solid {
   background: var(--bg);
@@ -1230,4 +1254,90 @@ body.reduce-motion .toast {
 }
 .list .item.slider input[type='range']:disabled {
   opacity: 0.4;
+}
+
+/* --- 3D shelf --- */
+.iconbtn.flip svg {
+  transform: scaleX(-1);
+}
+.iconbtn:disabled {
+  opacity: 0.35;
+}
+.shelf-name {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+}
+
+/* --- First-launch tour --- */
+#coach {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#coach.on {
+  opacity: 1;
+}
+.coach-ring {
+  position: fixed;
+  box-shadow: 0 0 0 9999px rgba(58, 36, 48, 0.32);
+  border: 3px solid #fff;
+  transition:
+    left 0.3s,
+    top 0.3s,
+    width 0.3s,
+    height 0.3s;
+  animation: coach-pulse 1.4s ease-in-out infinite;
+}
+@keyframes coach-pulse {
+  50% {
+    border-color: var(--primary);
+    transform: scale(1.04);
+  }
+}
+.coach-bubble {
+  position: fixed;
+  background: #fff;
+  border-radius: 20px;
+  padding: 12px 14px 8px;
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.coach-bubble p {
+  margin: 4px 0 6px;
+}
+.coach-who {
+  font-family: var(--display);
+  color: var(--primary-d);
+  font-size: 14px;
+}
+.coach-bubble::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--arrow-x, 50%) - 9px);
+  bottom: -9px;
+  border: 9px solid transparent;
+  border-bottom: none;
+  border-top-color: #fff;
+}
+.coach-bubble.below::after {
+  bottom: auto;
+  top: -9px;
+  border: 9px solid transparent;
+  border-top: none;
+  border-bottom-color: #fff;
+}
+body.reduce-motion .coach-ring {
+  animation: none;
 }

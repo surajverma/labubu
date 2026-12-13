@@ -27,6 +27,11 @@ export interface GestureHandlers {
   onTap?(x: number, y: number): void;
   /** Return false to disable drag-rotate. */
   canRotate?(): boolean;
+  /**
+   * Sideways drag when rotation is disabled: called with the distance in CSS px while the
+   * finger moves, and once more with `done` (and the flick speed in px/s) on release.
+   */
+  onDragX?(dx: number, done: boolean, vx: number): void;
 }
 
 /**
@@ -63,6 +68,7 @@ export class Stage {
   private spinVel = 0;
   private autoReturn = true;
   gestures: GestureHandlers = {};
+  private dragVx = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -393,6 +399,18 @@ export class Stage {
       if (this.mode === 'none' && Math.hypot(dx, dy) > 12) {
         this.mode = Math.abs(dy) > Math.abs(dx) * 1.2 ? 'swipe' : 'rotate';
       }
+      if (
+        this.mode === 'rotate' &&
+        this.gestures.onDragX &&
+        !(this.gestures.canRotate?.() ?? true)
+      ) {
+        const now = performance.now();
+        this.dragVx = ((e.clientX - this.lastX) * 1000) / Math.max(1, now - this.lastT);
+        this.lastX = e.clientX;
+        this.lastT = now;
+        this.gestures.onDragX(dx, false, this.dragVx);
+        return;
+      }
       if (this.mode === 'rotate' && (this.gestures.canRotate?.() ?? true)) {
         this.dragging = true;
         const now = performance.now();
@@ -411,7 +429,13 @@ export class Stage {
       const dx = p.x - p.x0,
         dy = p.y - p.y0;
       const dtm = performance.now() - p.t0;
-      if (this.mode === 'swipe' && Math.abs(dy) > 30) {
+      if (
+        this.mode === 'rotate' &&
+        this.gestures.onDragX &&
+        !(this.gestures.canRotate?.() ?? true)
+      ) {
+        this.gestures.onDragX(dx, true, this.dragVx);
+      } else if (this.mode === 'swipe' && Math.abs(dy) > 30) {
         this.gestures.onSwipe?.(dy < 0 ? 1 : -1);
       } else if (this.mode === 'none' && Math.hypot(dx, dy) < 12 && dtm < 400) {
         this.gestures.onTap?.(p.x, p.y);

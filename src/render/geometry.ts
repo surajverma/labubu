@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { seg as detailSeg } from './detail';
 
 /**
  * Soft "vinyl" blob: a sphere deformed into superellipsoids, eggs, pears and beans.
@@ -75,8 +76,8 @@ export function blobGeometry(p: BlobParams, o: BlobOptions = {}): THREE.BufferGe
   const full = o.phiLength === undefined && o.thetaLength === undefined;
   const g = new THREE.SphereGeometry(
     1,
-    o.widthSegments ?? 64,
-    o.heightSegments ?? 48,
+    detailSeg(o.widthSegments ?? 64),
+    detailSeg(o.heightSegments ?? 48),
     o.phiStart ?? 0,
     o.phiLength ?? Math.PI * 2,
     o.thetaStart ?? 0,
@@ -174,7 +175,7 @@ export function blobAnchor(
 
 /** Capsule along Y, rounded. */
 export function capsule(radius: number, length: number, seg = 24): THREE.BufferGeometry {
-  return new THREE.CapsuleGeometry(radius, length, 8, seg);
+  return new THREE.CapsuleGeometry(radius, length, detailSeg(8), detailSeg(seg));
 }
 
 /**
@@ -192,7 +193,7 @@ export function latheProfile(
     const t = i / steps;
     pts.push(new THREE.Vector2(Math.max(0.0001, r(t)), t * h));
   }
-  return new THREE.LatheGeometry(pts, seg);
+  return new THREE.LatheGeometry(pts, detailSeg(seg));
 }
 
 /** Tube with tapering radius along a curve. */
@@ -250,7 +251,7 @@ export function roundedBox(
 
 /** Torus ring used for hems, brims and collars. */
 export function ring(radius: number, tube: number, scaleZ = 1): THREE.BufferGeometry {
-  const g = new THREE.TorusGeometry(radius, tube, 12, 48);
+  const g = new THREE.TorusGeometry(radius, tube, detailSeg(12), detailSeg(48));
   g.rotateX(Math.PI / 2);
   g.scale(1, 1, scaleZ);
   return g;

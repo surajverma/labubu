@@ -19,16 +19,34 @@ export class CollectionScreen implements Screen {
   private body = h('div', { class: 'scroll' });
   private filtersEl = h('div', { class: 'filters' });
   private titleCount = h('span', { class: 'chip light' });
+  private shelfBtn: HTMLElement;
+  /** Buddies currently shown (filter + sort), so the shelf shows the same order. */
+  private shown: string[] = [];
   private view: 'buddies' | 'sets' = 'buddies';
   private filter: Filter = 'all';
   private sort: Sort = 'newest';
   private observer: IntersectionObserver | null = null;
 
   constructor(private app: App) {
+    this.shelfBtn = h(
+      'button',
+      {
+        class: 'btn ghost small',
+        'aria-label': 'Show on the 3D shelf',
+        onclick: () => (app.tap(), app.push('shelf', { uids: this.shown })),
+      },
+      icon('shelf', 18),
+      'Shelf',
+    );
     this.el = h(
       'div',
       { class: 'screen solid' },
-      h('div', { class: 'topbar' }, h('h1', null, 'My Book'), this.titleCount),
+      h(
+        'div',
+        { class: 'topbar' },
+        h('h1', null, 'My Book'),
+        h('div', { class: 'row', style: 'gap:8px' }, this.titleCount, this.shelfBtn),
+      ),
       h(
         'div',
         { style: 'padding:0 16px 10px' },
@@ -71,6 +89,7 @@ export class CollectionScreen implements Screen {
     clear(this.body);
     clear(this.filtersEl);
     if (this.view === 'sets') {
+      this.shelfBtn.style.display = 'none';
       this.filtersEl.style.display = 'none';
       this.renderSets();
       return;
@@ -93,6 +112,8 @@ export class CollectionScreen implements Screen {
           specFor(b).score - specFor(a).score,
       );
 
+    this.shown = list.map((o) => o.uid);
+    this.shelfBtn.style.display = list.length ? '' : 'none';
     if (!col.length) {
       this.body.append(
         h(
