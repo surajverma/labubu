@@ -8,6 +8,7 @@ import { buildShelfBackdrop, mysteryBox, plaque, SHELF } from '../../render/shel
 import type { OwnedCharacter } from '../../save/schema';
 import type { App, Screen } from '../app';
 import { h, icon } from '../dom';
+import { Gaze } from '../gaze';
 
 const PER_PAGE = SHELF.cols * SHELF.rows;
 
@@ -46,8 +47,11 @@ export class ShelfScreen implements Screen {
   private prevBtn: HTMLButtonElement;
   private nextBtn: HTMLButtonElement;
   private ray = new THREE.Raycaster();
+  private gaze: Gaze;
+  private headPos = new THREE.Vector3();
 
   constructor(private app: App) {
+    this.gaze = new Gaze(app.stage);
     this.prevBtn = h(
       'button',
       { class: 'iconbtn', 'aria-label': 'Previous shelf', onclick: () => this.turn(-1) },
@@ -106,6 +110,7 @@ export class ShelfScreen implements Screen {
       onSwipe: () => {},
     };
     this.unsub = st.onFrame((dt, t) => this.tick(dt, t));
+    this.gaze.attach();
     this.page = this.buildPage(this.pageNo);
     this.slideIn = { from: 0, t: 1 };
     this.updateUi();
@@ -115,6 +120,7 @@ export class ShelfScreen implements Screen {
   leave(): void {
     this.unsub?.();
     this.unsub = null;
+    this.gaze.detach();
     if (this.page) this.disposePage(this.page);
     if (this.leaving) this.disposePage(this.leaving.page);
     this.page = null;
@@ -279,6 +285,9 @@ export class ShelfScreen implements Screen {
       if (!page) continue;
       for (const s of page.slots) {
         if (!s.rig) continue;
+        this.headPos.set(0, s.rig.headY, 0);
+        s.rig.root.localToWorld(this.headPos);
+        s.rig.lookAt(this.gaze.target(this.headPos));
         s.rig.update(dt, t);
         if (s.pop < 1) {
           s.pop = Math.min(1, s.pop + dt * 3.2);

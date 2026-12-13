@@ -267,6 +267,22 @@ Resume from this file + `SPEC.md`. Work happens on branch `ccr-20eb6c91-9t6qvs`.
   Reduce motion → none.
 - **Store screenshots regenerated** (`node scripts/store-screens.mjs`).
 
+## v0.3.8 — louder voices, eye contact
+- **Talk playback louder** (owner: repeated voice too quiet): mic now opens with
+  `echoCancellation: false` / `autoGainControl: false` (on Android, echo cancellation puts
+  WebView audio into communication mode = quieter output; the mic is ignored while the
+  buddy talks anyway). Recording goes through `src/audio/loudness.ts` (110 Hz high-pass,
+  speech-loudness gain to −12 dB RMS up to ×12, look-ahead block limiter at 0.94; tested
+  in `tests/loudness.test.ts`), then a 2.8 kHz presence boost (+4 dB, +7 dB for Deep) and
+  a safety limiter at playback. Needs owner's ears on a real phone.
+- **Eye contact** (`src/ui/gaze.ts`, `CharacterRig.lookAt`, `FaceDrum.setGaze`): buddies
+  look at the camera by default; while you touch the screen they watch your finger (1.2 s
+  after release); tilting the phone shifts the look point so the eyes follow you; when you
+  rotate a buddy the head turns back toward you (gives up past ~110°). Eyes lead (face
+  print slides slightly), head follows part-way. Idle head moves blend over it. Used on
+  Home/Detail/Play (CharacterView), the shelf (all six watch your finger) and box
+  reveals. `docs/screens/v0.3.8-eye-contact.png`.
+
 ## Final review (Milestone 15) — spec vs. build
 Done as specified: original art only (CREDITS.md); Vite + TS strict + Three.js + Capacitor 8
 with all 8 plugins; seeded generator with generator versions + golden locks; all Phase 1 +

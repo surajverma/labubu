@@ -22,6 +22,8 @@ export class FaceDrum {
   private readonly H: number;
   private cellFaces: (FaceSpec | null)[] = [null, null, null, null];
   private angle = 0;
+  private gazeX = 0;
+  private gazeY = 0;
   private blinking = false;
 
   constructor(
@@ -167,7 +169,7 @@ export class FaceDrum {
         (this.W * s) / 2,
       );
     }
-    this.talkTex!.offset.y = this.tex.offset.y;
+    this.talkTex!.offset.copy(this.tex.offset);
     this.talkTex!.needsUpdate = true;
     this.talkDirty = false;
   }
@@ -204,11 +206,25 @@ export class FaceDrum {
   /** Rotates the drum to an absolute angle (radians). */
   setAngle(a: number): void {
     this.angle = a;
+    this.applyOffset();
+  }
+
+  /**
+   * Glance: slides the printed face a little toward where the buddy looks (x right, y up,
+   * each −1…1), so the eyes lead the head like real eye contact.
+   */
+  setGaze(x: number, y: number): void {
+    if (Math.abs(x - this.gazeX) < 1e-4 && Math.abs(y - this.gazeY) < 1e-4) return;
+    this.gazeX = x;
+    this.gazeY = y;
+    this.applyOffset();
+  }
+
+  private applyOffset(): void {
     const N = FaceDrum.N;
-    const off = a / (Math.PI * 2) - 0.5 + 0.5 / N;
-    this.tex.offset.y = off;
-    this.blinkTex.offset.y = off;
-    if (this.talkTex) this.talkTex.offset.y = off;
+    const off = this.angle / (Math.PI * 2) - 0.5 + 0.5 / N - this.gazeY * 0.01;
+    const ox = -this.gazeX * 0.025;
+    for (const t of [this.tex, this.blinkTex, this.talkTex]) t?.offset.set(ox, off);
   }
 
   cellAngle(k: number): number {

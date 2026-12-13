@@ -1,5 +1,10 @@
 # Release notes
 
+## 0.3.8 — Louder voices and eye contact
+- When your buddy repeats you, it is now much louder and clearer.
+- Buddies look at you! They make eye contact, watch your finger, and follow you when you
+  tilt the phone or turn them around.
+
 ## 0.3.7 — Shelf, tour and clearer voices
 - Talk to your buddy: voices now keep normal speed — Deep is low but no longer slow, and
   your buddy answers sooner.

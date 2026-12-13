@@ -496,7 +496,10 @@ export class BoxScreen implements Screen {
       this.beamFx?.setStrength(this.beamFade);
     }
     this.effects?.update(dt);
-    if (this.rig) this.rig.update(dt, t);
+    if (this.rig) {
+      this.rig.lookAt(this.app.stage.camera.position);
+      this.rig.update(dt, t);
+    }
     this.aura?.update(dt);
     if (this.phase === 'shaking') {
       this.t += dt;

@@ -7,6 +7,7 @@ import { EffectRunner, poof } from '../render/effects';
 import type { Stage } from '../render/stage';
 import { rarityRank } from '../gen/rarity';
 import { Aura } from '../render/aura';
+import { Gaze } from './gaze';
 
 /**
  * Shows one character in its scene on the shared stage. Handles framing around UI insets,
@@ -22,14 +23,23 @@ export class CharacterView {
   private extra: ((dt: number, t: number) => void)[] = [];
   bloom = true;
   private aura: Aura | null = null;
+  readonly gaze: Gaze;
+  private headPos = new THREE.Vector3();
 
   constructor(private stage: Stage) {
     this.effects = new EffectRunner(stage.world);
+    this.gaze = new Gaze(stage);
   }
 
   attach(): void {
     if (this.unsub) return;
+    this.gaze.attach();
     this.unsub = this.stage.onFrame((dt, t) => {
+      if (this.rig) {
+        this.headPos.set(0, this.rig.headY, 0);
+        this.rig.root.localToWorld(this.headPos);
+        this.rig.lookAt(this.gaze.target(this.headPos));
+      }
       this.rig?.update(dt, t);
       if (this.scaleIn >= 0 && this.rig) {
         this.scaleIn += dt;
@@ -56,6 +66,7 @@ export class CharacterView {
   detach(): void {
     this.unsub?.();
     this.unsub = null;
+    this.gaze.detach();
     this.extra = [];
     this.effects.clear();
     this.clear();

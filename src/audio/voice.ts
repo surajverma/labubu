@@ -1,4 +1,5 @@
 import { sfx } from './sfx';
+import { loudenVoice } from './loudness';
 import { shiftVoice } from './pitch';
 import { VadSegmenter } from './vad';
 
@@ -77,7 +78,9 @@ export class VoiceMimic {
     const ctx = sfx.context;
     if (!ctx) throw new Error('Audio is not available');
     this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      // Echo cancellation would switch Android into "phone call" audio, which plays the
+      // buddy's voice much quieter. Not needed: the mic is ignored while the buddy talks.
+      audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false },
     });
     this.src = ctx.createMediaStreamSource(this.stream);
     this.proc = ctx.createScriptProcessor(BLOCK, 1, 1);
@@ -137,15 +140,12 @@ export class VoiceMimic {
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const out = buf.getChannelData(0);
     let off = 0;
-    let peak = 0;
     for (const c of this.chunks) {
       out.set(c, off);
       off += c.length;
     }
-    for (let i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]!));
-    // Normalise so quiet voices still come back loud and clear.
-    const g = peak > 0 ? Math.min(6, 0.85 / peak) : 1;
-    for (let i = 0; i < out.length; i++) out[i]! *= g;
+    // Loud and clear on a phone speaker: speech loudness, not just the peak, plus a limiter.
+    out.set(loudenVoice(out, ctx.sampleRate));
     // Short fades avoid clicks.
     const f = Math.min(400, out.length >> 2);
     for (let i = 0; i < f; i++) {
@@ -220,8 +220,21 @@ export class VoiceMimic {
       dry.gain.value = 0.25;
       src.connect(dry).connect(out);
     }
-    out.connect(this.analyser);
-    out.connect(ctx.destination);
+    // Presence boost where small phone speakers are strongest, then a safety limiter.
+    const presence = ctx.createBiquadFilter();
+    presence.type = 'peaking';
+    presence.frequency.value = 2800;
+    presence.Q.value = 0.8;
+    presence.gain.value = this.voice === 'deep' ? 7 : 4;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -4;
+    limiter.knee.value = 2;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.002;
+    limiter.release.value = 0.08;
+    out.connect(presence).connect(limiter);
+    limiter.connect(this.analyser);
+    limiter.connect(ctx.destination);
     src.onended = () => {
       if (this.playing !== src) return;
       this.playing = null;

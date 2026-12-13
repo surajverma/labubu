@@ -55,6 +55,11 @@ export interface CharacterRig {
   react(): ReactionId | null;
   /** Play a personality move now (idle moves, celebrations). */
   perform(move: MoveId): void;
+  /**
+   * Where to look, as a world-space point (usually the camera = eye contact, or the
+   * player's finger). The head turns part of the way and the eyes lead. null = ahead.
+   */
+  lookAt(point: THREE.Vector3 | null): void;
   dispose(): void;
 }
 
@@ -299,6 +304,36 @@ function build(spec: CharacterSpec, opts: { quality?: Quality; faceRes?: number 
   let hopStrength = 1;
   const step = (Math.PI * 2) / FaceDrum.N;
 
+  // Gaze: target angles (from lookAt) and smoothed head/eye angles.
+  const lookTarget = new THREE.Vector3();
+  let hasLook = false;
+  const gaze = { yaw: 0, pitch: 0, headYaw: 0, headPitch: 0 };
+  const tmpV = new THREE.Vector3();
+  const updateGaze = (dt: number): void => {
+    let yaw = 0,
+      pitch = 0;
+    if (hasLook && root.parent) {
+      // Target in the body's frame (accounts for the player rotating the buddy).
+      root.updateWorldMatrix(true, false);
+      tmpV.copy(lookTarget);
+      root.worldToLocal(tmpV);
+      tmpV.y -= headY;
+      yaw = Math.atan2(tmpV.x, tmpV.z);
+      pitch = Math.atan2(tmpV.y, Math.hypot(tmpV.x, tmpV.z));
+      // Too far behind to look at: face front instead of twisting like an owl.
+      if (Math.abs(yaw) > 1.9) yaw = pitch = 0;
+    }
+    yaw = THREE.MathUtils.clamp(yaw, -1.2, 1.2);
+    pitch = THREE.MathUtils.clamp(pitch, -0.6, 0.6);
+    // Eyes are quick, the head follows more slowly (and only part of the way).
+    const ke = 1 - Math.exp(-dt * 14);
+    const kh = 1 - Math.exp(-dt * 5);
+    gaze.yaw += (yaw - gaze.yaw) * ke;
+    gaze.pitch += (pitch - gaze.pitch) * ke;
+    gaze.headYaw += (yaw * 0.7 - gaze.headYaw) * kh;
+    gaze.headPitch += (pitch * 0.5 - gaze.headPitch) * kh;
+  };
+
   const rig: CharacterRig = {
     spec,
     root,
@@ -338,8 +373,15 @@ function build(spec: CharacterSpec, opts: { quality?: Quality; faceRes?: number 
       if (holdL) aL = 0;
       pivots[1]!.rotation.z = 0.62 + aR;
       pivots[0]!.rotation.z = -0.62 - aL;
-      headGroup.rotation.y = pose.headYaw;
-      headGroup.rotation.x += pose.headPitch;
+      // Eye contact: idle moves that move the head (look around, shy…) take over partly.
+      updateGaze(dt);
+      const gw = act && (pose.headYaw || pose.headPitch) ? 0.3 : 1;
+      headGroup.rotation.y = pose.headYaw + gaze.headYaw * gw;
+      headGroup.rotation.x += pose.headPitch - gaze.headPitch * gw;
+      drum.setGaze(
+        THREE.MathUtils.clamp(((gaze.yaw - gaze.headYaw) / 0.5) * gw, -1, 1),
+        THREE.MathUtils.clamp(((gaze.pitch - gaze.headPitch) / 0.35) * gw, -1, 1),
+      );
       headGroup.rotation.z += pose.headRoll;
       bodyGroup.rotation.z = pose.bodyRoll;
       if (hopT < 0) {
@@ -451,6 +493,10 @@ function build(spec: CharacterSpec, opts: { quality?: Quality; faceRes?: number 
     setTalk(level) {
       talk = Math.max(0, Math.min(1, level));
       if (talk > 0.05 && act?.kind === 'move') act = null;
+    },
+    lookAt(point) {
+      hasLook = point !== null;
+      if (point) lookTarget.copy(point);
     },
     perform(move) {
       act = { kind: 'move', id: move, t: 0, dur: MOVES[move].dur };
